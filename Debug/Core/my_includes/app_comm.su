@@ -1,3 +1,0 @@
-../Core/my_includes/app_comm.c:9:6:app_comm_init	4	static
-../Core/my_includes/app_comm.c:13:6:app_comm_loop	4	static
-../Core/my_includes/app_comm.c:17:6:app_comm_trigger_photo	4	static

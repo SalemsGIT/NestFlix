@@ -36,7 +36,6 @@ Core/Src/main.o: ../Core/Src/main.c ../Core/Inc/main.h \
  ../Drivers/STM32F7xx_HAL_Driver/Inc/stm32f7xx_hal_ltdc_ex.h \
  ../Drivers/STM32F7xx_HAL_Driver/Inc/stm32f7xx_hal_pwr.h \
  ../Drivers/STM32F7xx_HAL_Driver/Inc/stm32f7xx_hal_pwr_ex.h \
- ../Drivers/STM32F7xx_HAL_Driver/Inc/stm32f7xx_hal_qspi.h \
  ../Drivers/STM32F7xx_HAL_Driver/Inc/stm32f7xx_hal_rtc.h \
  ../Drivers/STM32F7xx_HAL_Driver/Inc/stm32f7xx_hal_rtc_ex.h \
  ../Drivers/STM32F7xx_HAL_Driver/Inc/stm32f7xx_hal_sai.h \
@@ -79,7 +78,15 @@ Core/Src/main.o: ../Core/Src/main.c ../Core/Inc/main.h \
  C:/Users/salem/STM32CubeIDE/workspace_1.18.1/NestFlix_V1/Core/my_includes/app_presence.h \
  C:/Users/salem/STM32CubeIDE/workspace_1.18.1/NestFlix_V1/Core/my_includes/app_sd.h \
  C:/Users/salem/STM32CubeIDE/workspace_1.18.1/NestFlix_V1/Core/my_includes/app_servo.h \
- C:/Users/salem/STM32CubeIDE/workspace_1.18.1/NestFlix_V1/Core/my_includes/app_comm.h
+ C:/Users/salem/STM32CubeIDE/workspace_1.18.1/NestFlix_V1/Core/my_includes/app_comms.h \
+ C:/Users/salem/STM32CubeIDE/workspace_1.18.1/NestFlix_V1/Core/my_includes/app_led.h \
+ ../Core/Src/../../Drivers/BSP/STM32746G-Discovery/stm32746g_discovery_lcd.h \
+ ../Core/Src/../../Drivers/BSP/STM32746G-Discovery/../Components/rk043fn48h/rk043fn48h.h \
+ ../Core/Src/../../Drivers/BSP/STM32746G-Discovery/stm32746g_discovery_sdram.h \
+ ../Core/Src/../../Drivers/BSP/STM32746G-Discovery/stm32746g_discovery.h \
+ ../Core/Src/../../Drivers/BSP/STM32746G-Discovery/../../Utilities/Fonts/fonts.h \
+ ../Core/Src/../../Drivers/BSP/STM32746G-Discovery/stm32746g_discovery.h \
+ ../Core/Src/../../Drivers/BSP/STM32746G-Discovery/stm32746g_discovery_sdram.h
 ../Core/Inc/main.h:
 ../Drivers/STM32F7xx_HAL_Driver/Inc/stm32f7xx_hal.h:
 ../Core/Inc/stm32f7xx_hal_conf.h:
@@ -118,7 +125,6 @@ Core/Src/main.o: ../Core/Src/main.c ../Core/Inc/main.h \
 ../Drivers/STM32F7xx_HAL_Driver/Inc/stm32f7xx_hal_ltdc_ex.h:
 ../Drivers/STM32F7xx_HAL_Driver/Inc/stm32f7xx_hal_pwr.h:
 ../Drivers/STM32F7xx_HAL_Driver/Inc/stm32f7xx_hal_pwr_ex.h:
-../Drivers/STM32F7xx_HAL_Driver/Inc/stm32f7xx_hal_qspi.h:
 ../Drivers/STM32F7xx_HAL_Driver/Inc/stm32f7xx_hal_rtc.h:
 ../Drivers/STM32F7xx_HAL_Driver/Inc/stm32f7xx_hal_rtc_ex.h:
 ../Drivers/STM32F7xx_HAL_Driver/Inc/stm32f7xx_hal_sai.h:
@@ -165,4 +171,12 @@ C:/Users/salem/STM32CubeIDE/workspace_1.18.1/NestFlix_V1/Core/my_includes/app_ca
 C:/Users/salem/STM32CubeIDE/workspace_1.18.1/NestFlix_V1/Core/my_includes/app_presence.h:
 C:/Users/salem/STM32CubeIDE/workspace_1.18.1/NestFlix_V1/Core/my_includes/app_sd.h:
 C:/Users/salem/STM32CubeIDE/workspace_1.18.1/NestFlix_V1/Core/my_includes/app_servo.h:
-C:/Users/salem/STM32CubeIDE/workspace_1.18.1/NestFlix_V1/Core/my_includes/app_comm.h:
+C:/Users/salem/STM32CubeIDE/workspace_1.18.1/NestFlix_V1/Core/my_includes/app_comms.h:
+C:/Users/salem/STM32CubeIDE/workspace_1.18.1/NestFlix_V1/Core/my_includes/app_led.h:
+../Core/Src/../../Drivers/BSP/STM32746G-Discovery/stm32746g_discovery_lcd.h:
+../Core/Src/../../Drivers/BSP/STM32746G-Discovery/../Components/rk043fn48h/rk043fn48h.h:
+../Core/Src/../../Drivers/BSP/STM32746G-Discovery/stm32746g_discovery_sdram.h:
+../Core/Src/../../Drivers/BSP/STM32746G-Discovery/stm32746g_discovery.h:
+../Core/Src/../../Drivers/BSP/STM32746G-Discovery/../../Utilities/Fonts/fonts.h:
+../Core/Src/../../Drivers/BSP/STM32746G-Discovery/stm32746g_discovery.h:
+../Core/Src/../../Drivers/BSP/STM32746G-Discovery/stm32746g_discovery_sdram.h:

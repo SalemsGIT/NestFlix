@@ -29,7 +29,8 @@
 #include "app_presence.h"
 #include "app_sd.h"
 #include "app_servo.h"
-#include "app_comm.h"
+#include "app_comms.h"
+#include "app_led.h"
 
 /* USER CODE END Includes */
 
@@ -83,8 +84,6 @@ I2C_HandleTypeDef hi2c3;
 
 LTDC_HandleTypeDef hltdc;
 
-QSPI_HandleTypeDef hqspi;
-
 RTC_HandleTypeDef hrtc;
 
 SAI_HandleTypeDef hsai_BlockA2;
@@ -126,7 +125,6 @@ static void MX_FMC_Init(void);
 static void MX_I2C1_Init(void);
 static void MX_I2C3_Init(void);
 static void MX_LTDC_Init(void);
-static void MX_QUADSPI_Init(void);
 static void MX_RTC_Init(void);
 static void MX_SAI2_Init(void);
 static void MX_SDMMC1_SD_Init(void);
@@ -148,6 +146,28 @@ void StartDefaultTask(void const * argument);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+
+#include "stm32f7xx_hal.h"
+#include "../../Drivers/BSP/STM32746G-Discovery/stm32746g_discovery_lcd.h"
+
+#include "../../Drivers/BSP/STM32746G-Discovery/stm32746g_discovery.h"       // <- si tu utilises le board package
+#include "../../Drivers/BSP/STM32746G-Discovery/stm32746g_discovery_lcd.h"
+#include "../../Drivers/BSP/STM32746G-Discovery/stm32746g_discovery_sdram.h"   // si tu utilises SDRAM pour le framebuffer
+
+
+void StartCameraTask(void const * argument);
+void StartCommsTask(void const * argument);
+void StartLedTask(void const * argument);
+void StartPresenceTask(void const * argument);
+void StartSdTask(void const * argument);
+void StartServoTask(void const * argument);
+
+osThreadId cameraTaskHandle;
+osThreadId commsTaskHandle;
+osThreadId ledTaskHandle;
+osThreadId presenceTaskHandle;
+osThreadId sdTaskHandle;
+osThreadId servoTaskHandle;
 
 /* USER CODE END 0 */
 
@@ -192,7 +212,6 @@ int main(void)
   MX_I2C1_Init();
   MX_I2C3_Init();
   MX_LTDC_Init();
-  MX_QUADSPI_Init();
   MX_RTC_Init();
   MX_SAI2_Init();
   MX_SDMMC1_SD_Init();
@@ -208,6 +227,48 @@ int main(void)
   MX_USART6_UART_Init();
   MX_FATFS_Init();
   /* USER CODE BEGIN 2 */
+
+
+
+  app_camera_init();
+  app_comms_init();
+  app_led_init();
+  app_presence_init();
+  app_sd_init();
+  app_servo_init();
+
+  BSP_LCD_Init();
+  BSP_LCD_LayerDefaultInit(0, LCD_FB_START_ADDRESS);
+  BSP_LCD_SelectLayer(0);
+  BSP_LCD_DisplayOn();
+  BSP_LCD_Clear(LCD_COLOR_WHITE);
+
+
+  BSP_LCD_SetBackColor(LCD_COLOR_WHITE);
+  BSP_LCD_SetTextColor(LCD_COLOR_BLUE);
+  BSP_LCD_SetFont(&Font24);
+  BSP_LCD_DisplayStringAt(0, LINE(5), (uint8_t *)"Joana likes to POOP 👌!", CENTER_MODE);
+
+
+
+  // Tâches FreeRTOS
+  osThreadDef(cameraTask, StartCameraTask, osPriorityNormal, 0, 512);
+  cameraTaskHandle = osThreadCreate(osThread(cameraTask), NULL);
+
+  osThreadDef(commsTask, StartCommsTask, osPriorityNormal, 0, 512);
+  commsTaskHandle = osThreadCreate(osThread(commsTask), NULL);
+
+  osThreadDef(ledTask, StartLedTask, osPriorityLow, 0, 256);
+  ledTaskHandle = osThreadCreate(osThread(ledTask), NULL);
+
+  osThreadDef(presenceTask, StartPresenceTask, osPriorityNormal, 0, 256);
+  presenceTaskHandle = osThreadCreate(osThread(presenceTask), NULL);
+
+  osThreadDef(sdTask, StartSdTask, osPriorityBelowNormal, 0, 512);
+  sdTaskHandle = osThreadCreate(osThread(sdTask), NULL);
+
+  osThreadDef(servoTask, StartServoTask, osPriorityLow, 0, 256);
+  servoTaskHandle = osThreadCreate(osThread(servoTask), NULL);
 
   /* USER CODE END 2 */
 
@@ -658,7 +719,7 @@ static void MX_LTDC_Init(void)
   hltdc.Instance = LTDC;
   hltdc.Init.HSPolarity = LTDC_HSPOLARITY_AL;
   hltdc.Init.VSPolarity = LTDC_VSPOLARITY_AL;
-  hltdc.Init.DEPolarity = LTDC_DEPOLARITY_AL;
+  hltdc.Init.DEPolarity = LTDC_DEPOLARITY_AH;
   hltdc.Init.PCPolarity = LTDC_PCPOLARITY_IPC;
   hltdc.Init.HorizontalSync = 40;
   hltdc.Init.VerticalSync = 9;
@@ -697,41 +758,6 @@ static void MX_LTDC_Init(void)
   /* USER CODE BEGIN LTDC_Init 2 */
 
   /* USER CODE END LTDC_Init 2 */
-
-}
-
-/**
-  * @brief QUADSPI Initialization Function
-  * @param None
-  * @retval None
-  */
-static void MX_QUADSPI_Init(void)
-{
-
-  /* USER CODE BEGIN QUADSPI_Init 0 */
-
-  /* USER CODE END QUADSPI_Init 0 */
-
-  /* USER CODE BEGIN QUADSPI_Init 1 */
-
-  /* USER CODE END QUADSPI_Init 1 */
-  /* QUADSPI parameter configuration*/
-  hqspi.Instance = QUADSPI;
-  hqspi.Init.ClockPrescaler = 1;
-  hqspi.Init.FifoThreshold = 4;
-  hqspi.Init.SampleShifting = QSPI_SAMPLE_SHIFTING_HALFCYCLE;
-  hqspi.Init.FlashSize = 24;
-  hqspi.Init.ChipSelectHighTime = QSPI_CS_HIGH_TIME_6_CYCLE;
-  hqspi.Init.ClockMode = QSPI_CLOCK_MODE_0;
-  hqspi.Init.FlashID = QSPI_FLASH_ID_1;
-  hqspi.Init.DualFlash = QSPI_DUALFLASH_DISABLE;
-  if (HAL_QSPI_Init(&hqspi) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  /* USER CODE BEGIN QUADSPI_Init 2 */
-
-  /* USER CODE END QUADSPI_Init 2 */
 
 }
 
@@ -1522,6 +1548,14 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   HAL_GPIO_Init(OTG_HS_OverCurrent_GPIO_Port, &GPIO_InitStruct);
 
+  /*Configure GPIO pin : QSPI_D2_Pin */
+  GPIO_InitStruct.Pin = QSPI_D2_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+  GPIO_InitStruct.Alternate = GPIO_AF9_QUADSPI;
+  HAL_GPIO_Init(QSPI_D2_GPIO_Port, &GPIO_InitStruct);
+
   /*Configure GPIO pins : ULPI_D7_Pin ULPI_D6_Pin ULPI_D5_Pin ULPI_D3_Pin
                            ULPI_D2_Pin ULPI_D1_Pin ULPI_D4_Pin */
   GPIO_InitStruct.Pin = ULPI_D7_Pin|ULPI_D6_Pin|ULPI_D5_Pin|ULPI_D3_Pin
@@ -1619,6 +1653,22 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Alternate = GPIO_AF10_OTG_HS;
   HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
 
+  /*Configure GPIO pin : PB2 */
+  GPIO_InitStruct.Pin = GPIO_PIN_2;
+  GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+  GPIO_InitStruct.Alternate = GPIO_AF9_QUADSPI;
+  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+
+  /*Configure GPIO pins : QSPI_D1_Pin QSPI_D3_Pin QSPI_D0_Pin */
+  GPIO_InitStruct.Pin = QSPI_D1_Pin|QSPI_D3_Pin|QSPI_D0_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+  GPIO_InitStruct.Alternate = GPIO_AF9_QUADSPI;
+  HAL_GPIO_Init(GPIOD, &GPIO_InitStruct);
+
   /*Configure GPIO pin : RMII_RXER_Pin */
   GPIO_InitStruct.Pin = RMII_RXER_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
@@ -1639,6 +1689,47 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
+void StartCameraTask(void const * argument) {
+  for(;;) {
+    app_camera_loop();
+    osDelay(100);
+  }
+}
+
+void StartCommsTask(void const * argument) {
+  for(;;) {
+    app_comms_loop();
+    osDelay(50);
+  }
+}
+
+void StartLedTask(void const * argument) {
+  for(;;) {
+	app_led_loop();
+    osDelay(500);
+  }
+}
+
+void StartPresenceTask(void const * argument) {
+  for(;;) {
+    app_presence_loop();
+    osDelay(100);
+  }
+}
+
+void StartSdTask(void const * argument) {
+  for(;;) {
+    app_sd_loop();
+    osDelay(100);
+  }
+}
+
+void StartServoTask(void const * argument) {
+  for(;;) {
+    app_servo_loop();
+    osDelay(200);
+  }
+}
 
 /* USER CODE END 4 */
 
@@ -1653,7 +1744,6 @@ void StartDefaultTask(void const * argument)
 {
   /* init code for USB_HOST */
   MX_USB_HOST_Init();
-
   /* USER CODE BEGIN 5 */
 
   // Initialisations si besoin ici (mais normalement déjà faites dans main)
@@ -1665,7 +1755,8 @@ void StartDefaultTask(void const * argument)
     app_presence_loop();
     app_sd_loop();
     app_servo_loop();
-    app_comm_loop();
+    app_comms_loop();
+    app_led_loop();
 
     osDelay(100); // délai de 100ms pour éviter la surcharge CPU
   }
